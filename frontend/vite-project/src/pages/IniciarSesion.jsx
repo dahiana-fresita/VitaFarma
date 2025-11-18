@@ -1,6 +1,11 @@
 import React, { useState } from "react";
 import Swal from "sweetalert2";
+<<<<<<< Updated upstream
 import { useNavigate } from "react-router-dom"; 
+=======
+import axios from "axios";
+import { useNavigate } from "react-router-dom";
+>>>>>>> Stashed changes
 
 const IniciarSesion = () => {
   const [email, setEmail] = useState("");
@@ -8,7 +13,7 @@ const IniciarSesion = () => {
   const [error, setError] = useState("");
   const navigate = useNavigate();
 
-  const handleSubmit = (e) => {
+  const handleSubmit = async (e) => {
     e.preventDefault();
 
     if (!email || !password) {
@@ -16,6 +21,7 @@ const IniciarSesion = () => {
       return;
     }
 
+<<<<<<< Updated upstream
     const storedEmail = localStorage.getItem("userEmail");
     const storedPassword = localStorage.getItem("userPassword");
 
@@ -41,6 +47,58 @@ const IniciarSesion = () => {
           window.location.href = "/registrarse"; 
         }
       });
+=======
+    try {
+      const response = await axios.post("http://localhost:3000/api/login", {
+        email: email,
+        clave: password, // coincide con el backend
+      });
+
+      const data = response.data;
+
+      if (data.token) {
+        // Guardar token
+        localStorage.setItem("token", data.token);
+        localStorage.setItem("usuario", JSON.stringify(data.usuario));
+
+        Swal.fire({
+          icon: "success",
+          title: "¡Login exitoso!",
+          text: `Bienvenido, ${data.usuario.Nombre}`,
+        }).then(() => {
+          // Redirigir a dashboard general
+          navigate("/dashboard");
+        });
+      } else {
+        setError("Credenciales incorrectas");
+      }
+    } catch (err) {
+      console.error(err);
+
+      // ---- ALERTA SI EL USUARIO NO EXISTE ----
+      if (err.response?.status === 400) {
+        Swal.fire({
+          icon: "warning",
+          title: "Usuario no encontrado",
+          text: "¿Deseas registrarte?",
+          showCancelButton: true,
+          confirmButtonText: "Sí, registrarme",
+          cancelButtonText: "Cancelar",
+        }).then((result) => {
+          if (result.isConfirmed) {
+            navigate("/Registrarse"); // Redirige a la página de registro
+          }
+        });
+      } else {
+        Swal.fire({
+          icon: "error",
+          title: "Error",
+          text:
+            err.response?.data?.message ||
+            "Ocurrió un error al iniciar sesión. Intenta de nuevo.",
+        });
+      }
+>>>>>>> Stashed changes
     }
   };
 
@@ -89,5 +147,3 @@ const IniciarSesion = () => {
 };
 
 export default IniciarSesion;
-
-      
